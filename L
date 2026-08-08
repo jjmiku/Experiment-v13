@@ -1,0 +1,996 @@
+-- [[ 🌙 LUN4R GUI - ULTIMATE MIDNIGHT EDITION ]]
+local Success, Err = pcall(function()
+	local Players = game:GetService("Players")
+	local CoreGui = game:GetService("CoreGui")
+	local TweenService = game:GetService("TweenService")
+	local RunService = game:GetService("RunService")
+	local Lighting = game:GetService("Lighting")
+
+	local LocalPlayer = Players.LocalPlayer
+	local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+	if PlayerGui:FindFirstChild("Lun4rMenu") then
+		PlayerGui.Lun4rMenu:Destroy()
+	end
+
+	-- ScreenGui Setup
+	local ScreenGui = Instance.new("ScreenGui")
+	ScreenGui.Name = "Lun4rMenu"
+	ScreenGui.ResetOnSpawn = false
+	ScreenGui.Parent = PlayerGui
+
+	-- ==========================================
+	-- BOOT SEQUENCE / LOADING SCREEN
+	-- ==========================================
+	local LoaderFrame = Instance.new("Frame")
+	LoaderFrame.Size = UDim2.new(0, 350, 0, 120)
+	LoaderFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+	LoaderFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	LoaderFrame.BackgroundColor3 = Color3.fromRGB(8, 12, 18)
+	LoaderFrame.BorderSizePixel = 0
+	LoaderFrame.ClipsDescendants = true
+	LoaderFrame.Parent = ScreenGui
+	Instance.new("UICorner", LoaderFrame).CornerRadius = UDim.new(0, 8)
+
+	local LoaderStroke = Instance.new("UIStroke")
+	LoaderStroke.Color = Color3.fromRGB(0, 150, 255)
+	LoaderStroke.Thickness = 1.5
+	LoaderStroke.Transparency = 0.5
+	LoaderStroke.Parent = LoaderFrame
+
+	local LoaderTitle = Instance.new("TextLabel")
+	LoaderTitle.Size = UDim2.new(1, 0, 0, 30)
+	LoaderTitle.Position = UDim2.new(0, 0, 0, 15)
+	LoaderTitle.Text = "LUN4R INITIALIZING"
+	LoaderTitle.TextColor3 = Color3.fromRGB(240, 245, 255)
+	LoaderTitle.TextSize = 16
+	LoaderTitle.Font = Enum.Font.GothamBold
+	LoaderTitle.BackgroundTransparency = 1
+	LoaderTitle.Parent = LoaderFrame
+
+	local LoaderStatus = Instance.new("TextLabel")
+	LoaderStatus.Size = UDim2.new(1, -40, 0, 20)
+	LoaderStatus.Position = UDim2.new(0, 20, 0, 50)
+	LoaderStatus.Text = "Starting up..."
+	LoaderStatus.TextColor3 = Color3.fromRGB(150, 180, 210)
+	LoaderStatus.TextSize = 12
+	LoaderStatus.Font = Enum.Font.Gotham
+	LoaderStatus.TextXAlignment = Enum.TextXAlignment.Left
+	LoaderStatus.BackgroundTransparency = 1
+	LoaderStatus.Parent = LoaderFrame
+
+	local LoaderPercent = Instance.new("TextLabel")
+	LoaderPercent.Size = UDim2.new(1, -40, 0, 20)
+	LoaderPercent.Position = UDim2.new(0, 20, 0, 50)
+	LoaderPercent.Text = "0%"
+	LoaderPercent.TextColor3 = Color3.fromRGB(0, 220, 255)
+	LoaderPercent.TextSize = 12
+	LoaderPercent.Font = Enum.Font.GothamBold
+	LoaderPercent.TextXAlignment = Enum.TextXAlignment.Right
+	LoaderPercent.BackgroundTransparency = 1
+	LoaderPercent.Parent = LoaderFrame
+
+	local BarBg = Instance.new("Frame")
+	BarBg.Size = UDim2.new(1, -40, 0, 6)
+	BarBg.Position = UDim2.new(0, 20, 0, 80)
+	BarBg.BackgroundColor3 = Color3.fromRGB(4, 6, 10)
+	BarBg.BorderSizePixel = 0
+	BarBg.Parent = LoaderFrame
+	Instance.new("UICorner", BarBg).CornerRadius = UDim.new(1, 0)
+
+	local BarFill = Instance.new("Frame")
+	BarFill.Size = UDim2.new(0, 0, 1, 0)
+	BarFill.BackgroundColor3 = Color3.fromRGB(0, 220, 255)
+	BarFill.BorderSizePixel = 0
+	BarFill.Parent = BarBg
+	Instance.new("UICorner", BarFill).CornerRadius = UDim.new(1, 0)
+
+	-- ==========================================
+	-- MAIN WINDOW (HIDDEN INITIALLY)
+	-- ==========================================
+	local GlowFrame = Instance.new("Frame")
+	GlowFrame.Size = UDim2.new(0, 0, 0, 0)
+	GlowFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+	GlowFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	GlowFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	GlowFrame.BackgroundTransparency = 1
+	GlowFrame.Visible = false
+	GlowFrame.Parent = ScreenGui
+	Instance.new("UICorner", GlowFrame).CornerRadius = UDim.new(0, 10)
+
+	local MainFrame = Instance.new("Frame")
+	MainFrame.Name = "MainFrame"
+	MainFrame.Size = UDim2.new(1, 0, 1, 0)
+	MainFrame.BackgroundColor3 = Color3.fromRGB(4, 6, 12)
+	MainFrame.BorderSizePixel = 0
+	MainFrame.Active = true
+	MainFrame.Draggable = true
+	MainFrame.ClipsDescendants = true
+	MainFrame.Parent = GlowFrame
+	Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+
+	local MainOutline = Instance.new("UIStroke")
+	MainOutline.Thickness = 2
+	MainOutline.Color = Color3.fromRGB(255, 255, 255)
+	MainOutline.Parent = MainFrame
+	local OutlineGradient = Instance.new("UIGradient")
+	OutlineGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 255, 255)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(15, 30, 60)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 150, 255))
+	})
+	OutlineGradient.Rotation = 45
+	OutlineGradient.Parent = MainOutline
+
+	-- ==========================================
+	-- SLOW-TO-FAST BURNING PAPER EFFECT (2.5s)
+	-- ==========================================
+	local function PlayDissolveEffect(onComplete)
+		local dissolveOverlay = Instance.new("Frame")
+		dissolveOverlay.Size = UDim2.new(0, 0, 1, 0)
+		dissolveOverlay.Position = UDim2.new(0, 0, 0, 0)
+		dissolveOverlay.BackgroundColor3 = Color3.fromRGB(35, 18, 8)
+		dissolveOverlay.BorderSizePixel = 0
+		dissolveOverlay.ZIndex = 50
+		dissolveOverlay.Parent = MainFrame
+
+		local edgeGlow = Instance.new("Frame")
+		edgeGlow.Size = UDim2.new(0, 8, 1, 0)
+		edgeGlow.Position = UDim2.new(1, -8, 0, 0)
+		edgeGlow.BackgroundColor3 = Color3.fromRGB(255, 100, 30)
+		edgeGlow.BorderSizePixel = 0
+		edgeGlow.Parent = dissolveOverlay
+
+		local burnTweenInfo = TweenInfo.new(2.5, Enum.EasingStyle.Exponential, Enum.EasingDirection.In)
+
+		TweenService:Create(dissolveOverlay, burnTweenInfo, {
+			Size = UDim2.new(1, 0, 1, 0)
+		}):Play()
+
+		TweenService:Create(MainFrame, burnTweenInfo, {
+			BackgroundTransparency = 0.2
+		}):Play()
+
+		TweenService:Create(GlowFrame, burnTweenInfo, {
+			Size = UDim2.new(0, 0, 0, 0)
+		}):Play()
+
+		task.wait(2.5)
+		if onComplete then onComplete() end
+	end
+
+	-- ==========================================
+	-- FLOATING MINIMIZED WIDGET
+	-- ==========================================
+	local FloatingL = Instance.new("TextButton")
+	FloatingL.Size = UDim2.new(0, 0, 0, 0)
+	FloatingL.Position = UDim2.new(0, 30, 0, 30)
+	FloatingL.BackgroundColor3 = Color3.fromRGB(10, 15, 25)
+	FloatingL.Text = "L"
+	FloatingL.TextColor3 = Color3.fromRGB(0, 220, 255)
+	FloatingL.Font = Enum.Font.GothamBold
+	FloatingL.TextSize = 28
+	FloatingL.AutoButtonColor = false
+	FloatingL.Draggable = true
+	FloatingL.Visible = false
+	FloatingL.Parent = ScreenGui
+	Instance.new("UICorner", FloatingL).CornerRadius = UDim.new(1, 0)
+	local FloatGlow = Instance.new("UIStroke")
+	FloatGlow.Color = Color3.fromRGB(0, 220, 255)
+	FloatGlow.Thickness = 2
+	FloatGlow.Transparency = 0.2
+	FloatGlow.Parent = FloatingL
+
+	-- ==========================================
+	-- TOP RIGHT CONTROLS
+	-- ==========================================
+	local TopControls = Instance.new("Frame")
+	TopControls.Size = UDim2.new(0, 100, 0, 24)
+	TopControls.Position = UDim2.new(1, -110, 0, 12)
+	TopControls.BackgroundTransparency = 1
+	TopControls.ZIndex = 5
+	TopControls.Parent = MainFrame
+
+	local function CreateTopBtn(name, text, posOffset, hoverColor)
+		local btn = Instance.new("TextButton")
+		btn.Name = name
+		btn.Size = UDim2.new(0, 24, 0, 24)
+		btn.Position = UDim2.new(0, posOffset, 0, 0)
+		btn.BackgroundColor3 = Color3.fromRGB(15, 25, 35)
+		btn.BackgroundTransparency = 0.5
+		btn.Text = text
+		btn.TextColor3 = Color3.fromRGB(180, 200, 220)
+		btn.Font = Enum.Font.GothamBold
+		btn.TextSize = 14
+		btn.AutoButtonColor = false
+		btn.ZIndex = 5
+		btn.Parent = TopControls
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+		local strk = Instance.new("UIStroke", btn)
+		strk.Color = Color3.fromRGB(255,255,255)
+		strk.Transparency = 0.9
+		
+		btn.MouseEnter:Connect(function() TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = hoverColor, TextColor3 = Color3.fromRGB(255,255,255), BackgroundTransparency = 0}):Play() end)
+		btn.MouseLeave:Connect(function() TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(15, 25, 35), TextColor3 = Color3.fromRGB(180, 200, 220), BackgroundTransparency = 0.5}):Play() end)
+		return btn
+	end
+
+	local MinBtn = CreateTopBtn("MinBtn", "-", 0, Color3.fromRGB(0, 150, 255))
+	local MaxBtn = CreateTopBtn("MaxBtn", "□", 34, Color3.fromRGB(0, 220, 255))
+	local CloseBtn = CreateTopBtn("CloseBtn", "X", 68, Color3.fromRGB(255, 50, 50))
+
+	-- ==========================================
+	-- CLOSE WARNING PROMPT
+	-- ==========================================
+	local WarningOverlay = Instance.new("Frame")
+	WarningOverlay.Size = UDim2.new(1, 0, 1, 0)
+	WarningOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	WarningOverlay.BackgroundTransparency = 1
+	WarningOverlay.ZIndex = 10
+	WarningOverlay.Visible = false
+	WarningOverlay.Parent = MainFrame
+
+	local WarningBox = Instance.new("Frame")
+	WarningBox.Size = UDim2.new(0, 0, 0, 0)
+	WarningBox.Position = UDim2.new(0.5, 0, 0.5, 0)
+	WarningBox.AnchorPoint = Vector2.new(0.5, 0.5)
+	WarningBox.BackgroundColor3 = Color3.fromRGB(10, 14, 22)
+	WarningBox.ZIndex = 11
+	WarningBox.Parent = WarningOverlay
+	Instance.new("UICorner", WarningBox).CornerRadius = UDim.new(0, 8)
+	
+	local WarnBoxStroke = Instance.new("UIStroke", WarningBox)
+	WarnBoxStroke.Color = Color3.fromRGB(255, 60, 60)
+	WarnBoxStroke.Thickness = 2
+
+	local WarnTitle = Instance.new("TextLabel")
+	WarnTitle.Size = UDim2.new(1, 0, 0, 40)
+	WarnTitle.Position = UDim2.new(0, 0, 0, 10)
+	WarnTitle.Text = "WARNING"
+	WarnTitle.TextColor3 = Color3.fromRGB(255, 60, 60)
+	WarnTitle.Font = Enum.Font.GothamBold
+	WarnTitle.TextSize = 22
+	WarnTitle.BackgroundTransparency = 1
+	WarnTitle.ZIndex = 12
+	WarnTitle.Parent = WarningBox
+
+	local WarnText = Instance.new("TextLabel")
+	WarnText.Size = UDim2.new(1, -40, 0, 40)
+	WarnText.Position = UDim2.new(0, 20, 0, 50)
+	WarnText.Text = "Are you sure you want to close LUN4R? All unsaved settings may be lost."
+	WarnText.TextColor3 = Color3.fromRGB(200, 210, 220)
+	WarnText.Font = Enum.Font.GothamMedium
+	WarnText.TextSize = 13
+	WarnText.TextWrapped = true
+	WarnText.BackgroundTransparency = 1
+	WarnText.ZIndex = 12
+	WarnText.Parent = WarningBox
+
+	local CancelBtn = Instance.new("TextButton")
+	CancelBtn.Size = UDim2.new(0, 110, 0, 35)
+	CancelBtn.Position = UDim2.new(0, 30, 0, 105)
+	CancelBtn.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
+	CancelBtn.Text = "Cancel"
+	CancelBtn.TextColor3 = Color3.fromRGB(180, 200, 220)
+	CancelBtn.Font = Enum.Font.GothamBold
+	CancelBtn.TextSize = 14
+	CancelBtn.ZIndex = 12
+	CancelBtn.AutoButtonColor = false
+	CancelBtn.Parent = WarningBox
+	Instance.new("UICorner", CancelBtn).CornerRadius = UDim.new(0, 6)
+	
+	local ConfirmCloseBtn = Instance.new("TextButton")
+	ConfirmCloseBtn.Size = UDim2.new(0, 110, 0, 35)
+	ConfirmCloseBtn.Position = UDim2.new(1, -140, 0, 105)
+	ConfirmCloseBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+	ConfirmCloseBtn.Text = "CLOSE"
+	ConfirmCloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	ConfirmCloseBtn.Font = Enum.Font.GothamBlack
+	ConfirmCloseBtn.TextSize = 14
+	ConfirmCloseBtn.ZIndex = 12
+	ConfirmCloseBtn.AutoButtonColor = false
+	ConfirmCloseBtn.Parent = WarningBox
+	Instance.new("UICorner", ConfirmCloseBtn).CornerRadius = UDim.new(0, 6)
+	
+	local ConfirmStroke = Instance.new("UIStroke", ConfirmCloseBtn)
+	ConfirmStroke.Color = Color3.fromRGB(255, 150, 150)
+	ConfirmStroke.Thickness = 2
+	
+	CancelBtn.MouseEnter:Connect(function() TweenService:Create(CancelBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 45, 65)}):Play() end)
+	CancelBtn.MouseLeave:Connect(function() TweenService:Create(CancelBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(20, 30, 45)}):Play() end)
+	
+	ConfirmCloseBtn.MouseEnter:Connect(function() TweenService:Create(ConfirmCloseBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(200, 40, 40)}):Play() end)
+	ConfirmCloseBtn.MouseLeave:Connect(function() TweenService:Create(ConfirmCloseBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 50, 50)}):Play() end)
+
+	-- ==========================================
+	-- SIDEBAR & BRANDING 
+	-- ==========================================
+	local Sidebar = Instance.new("Frame")
+	Sidebar.Size = UDim2.new(0, 210, 1, 0)
+	Sidebar.BackgroundColor3 = Color3.fromRGB(4, 6, 10)
+	Sidebar.BackgroundTransparency = 0.4
+	Sidebar.BorderSizePixel = 0
+	Sidebar.Parent = MainFrame
+	Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 10)
+
+	local BrandContainer = Instance.new("Frame")
+	BrandContainer.Size = UDim2.new(1, 0, 0, 80)
+	BrandContainer.Position = UDim2.new(0, 0, 0, 15)
+	BrandContainer.BackgroundTransparency = 1
+	BrandContainer.Parent = Sidebar
+
+	local CrescentBody = Instance.new("Frame")
+	CrescentBody.Size = UDim2.new(0, 40, 0, 40)
+	CrescentBody.Position = UDim2.new(0.5, -20, 0.5, -20)
+	CrescentBody.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+	CrescentBody.BackgroundTransparency = 0.6 
+	CrescentBody.ZIndex = 1
+	CrescentBody.Parent = BrandContainer
+	Instance.new("UICorner", CrescentBody).CornerRadius = UDim.new(1, 0)
+
+	local CrescentCutout = Instance.new("Frame")
+	CrescentCutout.Size = UDim2.new(0, 32, 0, 32)
+	CrescentCutout.Position = UDim2.new(0, 12, 0, -4)
+	CrescentCutout.BackgroundColor3 = Color3.fromRGB(8, 12, 18)
+	CrescentCutout.BorderSizePixel = 0
+	CrescentCutout.ZIndex = 1
+	CrescentCutout.Parent = CrescentBody
+	Instance.new("UICorner", CrescentCutout).CornerRadius = UDim.new(1, 0)
+
+	local TitleLabel = Instance.new("TextLabel")
+	TitleLabel.Size = UDim2.new(1, 0, 1, 0)
+	TitleLabel.Position = UDim2.new(0, 0, 0, 0)
+	TitleLabel.Text = "LUN4R"
+	TitleLabel.TextColor3 = Color3.fromRGB(240, 245, 255)
+	TitleLabel.TextSize = 22
+	TitleLabel.Font = Enum.Font.GothamBold
+	TitleLabel.TextXAlignment = Enum.TextXAlignment.Center
+	TitleLabel.BackgroundTransparency = 1
+	TitleLabel.ZIndex = 2
+	TitleLabel.Parent = BrandContainer
+	Instance.new("UIStroke", TitleLabel).Color = Color3.fromRGB(0, 220, 255)
+	TitleLabel.UIStroke.Thickness = 1
+	TitleLabel.UIStroke.Transparency = 0.5
+
+	local TitleSub = Instance.new("Frame")
+	TitleSub.Size = UDim2.new(0, 150, 0, 2)
+	TitleSub.Position = UDim2.new(0.5, -75, 1, 5)
+	TitleSub.BackgroundColor3 = Color3.fromRGB(0, 220, 255)
+	TitleSub.BorderSizePixel = 0
+	TitleSub.Parent = BrandContainer
+	Instance.new("UIStroke", TitleSub).Color = Color3.fromRGB(0, 220, 255)
+	TitleSub.UIStroke.Thickness = 2
+	TitleSub.UIStroke.Transparency = 0.7
+
+	local NavList = Instance.new("ScrollingFrame")
+	NavList.Size = UDim2.new(1, 0, 1, -110)
+	NavList.Position = UDim2.new(0, 0, 0, 110)
+	NavList.BackgroundTransparency = 1
+	NavList.BorderSizePixel = 0
+	NavList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	NavList.ScrollBarThickness = 3
+	NavList.ScrollBarImageColor3 = Color3.fromRGB(0, 220, 255)
+	NavList.Parent = Sidebar
+
+	local NavLayout = Instance.new("UIListLayout")
+	NavLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	NavLayout.Padding = UDim.new(0, 6)
+	NavLayout.Parent = NavList
+
+	NavLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		NavList.CanvasSize = UDim2.new(0, 0, 0, NavLayout.AbsoluteContentSize.Y + 10)
+	end)
+
+	-- ==========================================
+	-- CONTENT AREA & PAGES
+	-- ==========================================
+	local ContentArea = Instance.new("Frame")
+	ContentArea.Size = UDim2.new(1, -220, 1, -20)
+	ContentArea.Position = UDim2.new(0, 215, 0, 10)
+	ContentArea.BackgroundTransparency = 1
+	ContentArea.ClipsDescendants = true
+	ContentArea.Parent = MainFrame
+
+	local PageTitle = Instance.new("TextLabel")
+	PageTitle.Size = UDim2.new(1, 0, 0, 35)
+	PageTitle.Position = UDim2.new(0, 0, 0, 0)
+	PageTitle.Text = "Aimbot"
+	PageTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+	PageTitle.TextSize = 24
+	PageTitle.Font = Enum.Font.GothamBold
+	PageTitle.TextXAlignment = Enum.TextXAlignment.Left
+	PageTitle.BackgroundTransparency = 1
+	PageTitle.Parent = ContentArea
+
+	local Pages = {}
+	
+	local function CreatePageContainer()
+		local container = Instance.new("ScrollingFrame")
+		container.Size = UDim2.new(1, 0, 1, -55)
+		container.Position = UDim2.new(0, 0, 0, 55) 
+		container.BackgroundTransparency = 1
+		container.BorderSizePixel = 0
+		container.Visible = false
+		container.CanvasSize = UDim2.new(0, 0, 0, 0)
+		container.ScrollBarThickness = 4
+		container.ScrollBarImageColor3 = Color3.fromRGB(0, 220, 255)
+		container.Parent = ContentArea
+
+		local layout = Instance.new("UIListLayout")
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Padding = UDim.new(0, 12)
+		layout.Parent = container
+
+		layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			container.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 20)
+		end)
+		return container
+	end
+
+	Pages["Aimbot"] = CreatePageContainer()
+	Pages["Triggerbot"] = CreatePageContainer()
+	Pages["Visuals"] = CreatePageContainer()
+	Pages["Player list"] = CreatePageContainer()
+	Pages["Miscellaneous"] = CreatePageContainer()
+	Pages["Credits"] = CreatePageContainer()
+
+	-- Set Aimbot to active initially
+	Pages["Aimbot"].Visible = true
+
+	-- ==========================================
+	-- COMPONENT FACTORIES (TOGGLES & SLIDERS)
+	-- ==========================================
+	local function CreateToggle(parent, titleText, callback)
+		local toggled = false
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.new(1, -10, 0, 45)
+		frame.BackgroundColor3 = Color3.fromRGB(12, 20, 32)
+		frame.Parent = parent
+		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
+		Instance.new("UIStroke", frame).Color = Color3.fromRGB(25, 45, 70)
+
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.new(1, -60, 1, 0)
+		label.Position = UDim2.new(0, 15, 0, 0)
+		label.BackgroundTransparency = 1
+		label.Text = titleText
+		label.TextColor3 = Color3.fromRGB(220, 230, 245)
+		label.TextSize = 14
+		label.Font = Enum.Font.GothamMedium
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Parent = frame
+
+		local box = Instance.new("TextButton")
+		box.Size = UDim2.new(0, 22, 0, 22)
+		box.Position = UDim2.new(1, -35, 0.5, -11)
+		box.BackgroundColor3 = Color3.fromRGB(18, 30, 48)
+		box.Text = ""
+		box.AutoButtonColor = false
+		box.Parent = frame
+		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+		local boxStroke = Instance.new("UIStroke", box)
+		boxStroke.Color = Color3.fromRGB(0, 150, 255)
+		boxStroke.Thickness = 1.5
+
+		local check = Instance.new("Frame")
+		check.Size = UDim2.new(0, 12, 0, 12)
+		check.Position = UDim2.new(0.5, -6, 0.5, -6)
+		check.BackgroundColor3 = Color3.fromRGB(0, 220, 255)
+		check.BackgroundTransparency = 1
+		check.BorderSizePixel = 0
+		check.Parent = box
+		Instance.new("UICorner", check).CornerRadius = UDim.new(0, 2)
+
+		box.MouseButton1Click:Connect(function()
+			toggled = not toggled
+			local targetAlpha = toggled and 0 or 1
+			TweenService:Create(check, TweenInfo.new(0.2), {BackgroundTransparency = targetAlpha}):Play()
+			TweenService:Create(box, TweenInfo.new(0.2), {BackgroundColor3 = toggled and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(18, 30, 48)}):Play()
+			if callback then callback(toggled) end
+		end)
+	end
+
+	local function CreateSlider(parent, titleText, minVal, maxVal, defaultVal, callback)
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.new(1, -10, 0, 60)
+		frame.BackgroundColor3 = Color3.fromRGB(12, 20, 32)
+		frame.Parent = parent
+		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
+		Instance.new("UIStroke", frame).Color = Color3.fromRGB(25, 45, 70)
+
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.new(1, -70, 0, 25)
+		label.Position = UDim2.new(0, 15, 0, 5)
+		label.BackgroundTransparency = 1
+		label.Text = titleText
+		label.TextColor3 = Color3.fromRGB(220, 230, 245)
+		label.TextSize = 14
+		label.Font = Enum.Font.GothamMedium
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Parent = frame
+
+		local valLabel = Instance.new("TextLabel")
+		valLabel.Size = UDim2.new(0, 50, 0, 25)
+		valLabel.Position = UDim2.new(1, -65, 0, 5)
+		valLabel.BackgroundTransparency = 1
+		valLabel.Text = tostring(defaultVal)
+		valLabel.TextColor3 = Color3.fromRGB(0, 220, 255)
+		valLabel.TextSize = 14
+		valLabel.Font = Enum.Font.GothamBold
+		valLabel.TextXAlignment = Enum.TextXAlignment.Right
+		valLabel.Parent = frame
+
+		local sliderBg = Instance.new("Frame")
+		sliderBg.Size = UDim2.new(1, -30, 0, 6)
+		sliderBg.Position = UDim2.new(0, 15, 0, 40)
+		sliderBg.BackgroundColor3 = Color3.fromRGB(18, 30, 48)
+		sliderBg.BorderSizePixel = 0
+		sliderBg.Parent = frame
+		Instance.new("UICorner", sliderBg).CornerRadius = UDim.new(1, 0)
+
+		local sliderFill = Instance.new("Frame")
+		sliderFill.Size = UDim2.new((defaultVal - minVal) / (maxVal - minVal), 0, 1, 0)
+		sliderFill.BackgroundColor3 = Color3.fromRGB(0, 220, 255)
+		sliderFill.BorderSizePixel = 0
+		sliderFill.Parent = sliderBg
+		Instance.new("UICorner", sliderFill).CornerRadius = UDim.new(1, 0)
+
+		local dragging = false
+		local function updateSlider(input)
+			local pos = math.clamp((input.Position.X - sliderBg.AbsolutePosition.X) / sliderBg.AbsoluteSize.X, 0, 1)
+			local val = math.floor(minVal + ((maxVal - minVal) * pos))
+			sliderFill.Size = UDim2.new(pos, 0, 1, 0)
+			valLabel.Text = tostring(val)
+			if callback then callback(val) end
+		end
+
+		sliderBg.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 then
+				dragging = true
+				updateSlider(input)
+			end
+		end)
+
+		RunService.RenderStepped:Connect(function()
+			if dragging then
+				local mouse = game:GetService("UserInputService"):GetMouseLocation()
+				local pos = math.clamp((mouse.X - sliderBg.AbsolutePosition.X) / sliderBg.AbsoluteSize.X, 0, 1)
+				local val = math.floor(minVal + ((maxVal - minVal) * pos))
+				sliderFill.Size = UDim2.new(pos, 0, 1, 0)
+				valLabel.Text = tostring(val)
+				if callback then callback(val) end
+			end
+		end)
+
+		game:GetService("UserInputService").InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 then
+				dragging = false
+			end
+		end)
+	end
+
+	-- Populate Sections
+	CreateToggle(Pages["Aimbot"], "Enable Aimbot", function(v) end)
+	CreateSlider(Pages["Aimbot"], "Aimbot Field of View", 50, 300, 120, function(v) end)
+	CreateSlider(Pages["Aimbot"], "Smoothing Factor", 1, 10, 3, function(v) end)
+
+	CreateToggle(Pages["Triggerbot"], "Enable Triggerbot", function(v) end)
+	CreateSlider(Pages["Triggerbot"], "Shot Delay (ms)", 0, 500, 50, function(v) end)
+
+	CreateToggle(Pages["Visuals"], "Player ESP Box", function(v) end)
+	CreateToggle(Pages["Visuals"], "Health Bars", function(v) end)
+	CreateToggle(Pages["Visuals"], "Name Tags", function(v) end)
+
+	CreateToggle(Pages["Player list"], "Highlight Target Players", function(v) end)
+	CreateToggle(Pages["Player list"], "Auto-Spectate Mode", function(v) end)
+
+	CreateToggle(Pages["Miscellaneous"], "Auto Bunnyhop", function(v) end)
+	CreateToggle(Pages["Miscellaneous"], "Infinite Jump", function(v) end)
+	CreateSlider(Pages["Miscellaneous"], "Walkspeed Multiplier", 1, 5, 1, function(v) end)
+
+	-- Populate Credits Page
+	local function CreateCreditText(parent, text, isMain)
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, 0, 0, 25)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = text
+		lbl.TextColor3 = isMain and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(180, 200, 220)
+		lbl.TextSize = isMain and 16 or 14
+		lbl.Font = isMain and Enum.Font.GothamBold or Enum.Font.Gotham
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Parent = parent
+		return lbl
+	end
+
+	CreateCreditText(Pages["Credits"], "Lead Developer & Visionary: SimonTheGreat", true)
+	CreateCreditText(Pages["Credits"], "MT: Built the GUI", true)
+	CreateCreditText(Pages["Credits"], "----------------------------------------", false)
+	CreateCreditText(Pages["Credits"], "Make sure to support me or check me out on:", false)
+
+	local CreditsLink = Instance.new("TextBox")
+	CreditsLink.Name = "CreditsLink"
+	CreditsLink.Size = UDim2.new(1, -20, 0, 35)
+	CreditsLink.BackgroundColor3 = Color3.fromRGB(15, 25, 35)
+	CreditsLink.Text = "https://rscripts.net/@SimonTheGreat"
+	CreditsLink.TextColor3 = Color3.fromRGB(0, 220, 255)
+	CreditsLink.TextSize = 14
+	CreditsLink.Font = Enum.Font.GothamMedium
+	CreditsLink.TextEditable = false
+	CreditsLink.ClearTextOnFocus = false
+	CreditsLink.TextXAlignment = Enum.TextXAlignment.Center
+	CreditsLink.Parent = Pages["Credits"]
+	Instance.new("UICorner", CreditsLink).CornerRadius = UDim.new(0, 6)
+	Instance.new("UIStroke", CreditsLink).Color = Color3.fromRGB(0, 150, 255)
+
+	-- ==========================================
+	-- UI FACTORY (SIDEBAR NAVIGATION WITH BLINK/HIDE FEATURE)
+	-- ==========================================
+	local activeNavItem = nil
+	local navItemsTable = {}
+	local isSwitchesLocked = false
+
+	local function CreateNavItem(name, subtext, order, isActive, iconType)
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, -16, 0, 50)
+		btn.Position = UDim2.new(0, 8, 0, 0)
+		btn.BackgroundColor3 = Color3.fromRGB(15, 30, 50)
+		btn.BackgroundTransparency = isActive and 0.4 or 1
+		btn.Text = ""
+		btn.LayoutOrder = order
+		btn.AutoButtonColor = false
+		btn.Parent = NavList
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+		
+		local title = Instance.new("TextLabel")
+		title.Size = UDim2.new(1, -45, 0, 18)
+		title.Position = UDim2.new(0, 42, 0, 10)
+		title.Text = name
+		title.TextColor3 = isActive and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(160, 180, 200)
+		title.TextSize = 14
+		title.Font = Enum.Font.GothamMedium
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.BackgroundTransparency = 1
+		title.Parent = btn
+		
+		local desc = Instance.new("TextLabel")
+		desc.Size = UDim2.new(1, -45, 0, 14)
+		desc.Position = UDim2.new(0, 42, 0, 28)
+		desc.Text = subtext
+		desc.TextColor3 = isActive and Color3.fromRGB(150, 200, 240) or Color3.fromRGB(100, 130, 160)
+		desc.TextSize = 11
+		desc.Font = Enum.Font.Gotham
+		desc.TextXAlignment = Enum.TextXAlignment.Left
+		desc.BackgroundTransparency = 1
+		desc.Parent = btn
+
+		local iconHolder = Instance.new("Frame")
+		iconHolder.Size = UDim2.new(0, 24, 0, 24)
+		iconHolder.Position = UDim2.new(0, 10, 0.5, -12)
+		iconHolder.BackgroundTransparency = 1
+		iconHolder.Parent = btn
+
+		local colorToUse = isActive and Color3.fromRGB(0, 255, 255) or Color3.fromRGB(100, 130, 160)
+		
+		if iconType == "aimbot" then
+			local outerFrame = Instance.new("Frame", iconHolder)
+			outerFrame.Size = UDim2.new(0, 16, 0, 16)
+			outerFrame.Position = UDim2.new(0.5, -8, 0.5, -8)
+			outerFrame.BackgroundTransparency = 1
+			local outer = Instance.new("UIStroke", outerFrame)
+			outer.Color = colorToUse
+			outer.Thickness = isActive and 2 or 1.5
+			Instance.new("UICorner", outerFrame).CornerRadius = UDim.new(1, 0)
+			
+			local dot = Instance.new("Frame", outerFrame)
+			dot.Size = UDim2.new(0, 4, 0, 4)
+			dot.Position = UDim2.new(0.5, -2, 0.5, -2)
+			dot.BackgroundColor3 = colorToUse
+			Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+			
+			for _, pos in ipairs({UDim2.new(0.5, -1, 0, 0), UDim2.new(0.5, -1, 1, -3), UDim2.new(0, 0, 0.5, -1), UDim2.new(1, -3, 0.5, -1)}) do
+				local tick = Instance.new("Frame", outerFrame)
+				tick.Size = UDim2.new(0, 2, 0, 3)
+				tick.Position = pos
+				tick.BackgroundColor3 = colorToUse
+			end
+		elseif iconType == "trigger" then
+			local circleFrame = Instance.new("Frame", iconHolder)
+			circleFrame.Size = UDim2.new(0, 16, 0, 16)
+			circleFrame.Position = UDim2.new(0.5, -8, 0.5, -8)
+			circleFrame.BackgroundTransparency = 1
+			local circle = Instance.new("UIStroke", circleFrame)
+			circle.Color = colorToUse
+			circle.Thickness = isActive and 2 or 1.5
+			Instance.new("UICorner", circleFrame).CornerRadius = UDim.new(1, 0)
+			
+			local cross1 = Instance.new("Frame", circleFrame)
+			cross1.Size = UDim2.new(1, 0, 0, 2)
+			cross1.Position = UDim2.new(0, 0, 0.5, -1)
+			cross1.BackgroundColor3 = colorToUse
+			
+			local cross2 = Instance.new("Frame", circleFrame)
+			cross2.Size = UDim2.new(0, 2, 1, 0)
+			cross2.Position = UDim2.new(0.5, -1, 0, 0)
+			cross2.BackgroundColor3 = colorToUse
+		elseif iconType == "visuals" then
+			local boxFrame = Instance.new("Frame", iconHolder)
+			boxFrame.Size = UDim2.new(0, 14, 0, 18)
+			boxFrame.Position = UDim2.new(0.5, -7, 0.5, -9)
+			boxFrame.BackgroundTransparency = 1
+			local box = Instance.new("UIStroke", boxFrame)
+			box.Color = colorToUse
+			box.Thickness = isActive and 2 or 1.5
+			Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 3)
+		elseif iconType == "players" then
+			local head = Instance.new("Frame", iconHolder)
+			head.Size = UDim2.new(0, 8, 0, 8)
+			head.Position = UDim2.new(0.5, -4, 0, 2)
+			head.BackgroundColor3 = colorToUse
+			Instance.new("UICorner", head).CornerRadius = UDim.new(1, 0)
+			
+			local body = Instance.new("Frame", iconHolder)
+			body.Size = UDim2.new(0, 16, 0, 8)
+			body.Position = UDim2.new(0.5, -8, 0, 12)
+			body.BackgroundColor3 = colorToUse
+			Instance.new("UICorner", body).CornerRadius = UDim.new(0, 4)
+		elseif iconType == "misc" then
+			local ringFrame = Instance.new("Frame", iconHolder)
+			ringFrame.Size = UDim2.new(0, 12, 0, 12)
+			ringFrame.Position = UDim2.new(0.5, -6, 0.5, -6)
+			ringFrame.BackgroundTransparency = 1
+			local centerRing = Instance.new("UIStroke", ringFrame)
+			centerRing.Color = colorToUse
+			centerRing.Thickness = isActive and 2.5 or 2
+			Instance.new("UICorner", ringFrame).CornerRadius = UDim.new(1, 0)
+			
+			for i = 0, 3 do
+				local tooth = Instance.new("Frame", iconHolder)
+				tooth.Size = UDim2.new(0, 4, 0, 4)
+				tooth.Position = UDim2.new(0.5, -2, 0.5, -2)
+				tooth.BackgroundColor3 = colorToUse
+				tooth.Rotation = i * 45
+			end
+		else
+			for i = -1, 1 do
+				local dot = Instance.new("Frame", iconHolder)
+				dot.Size = UDim2.new(0, 3, 0, 3)
+				dot.Position = UDim2.new(0.5 + (i*5) - 1, 0, 0.5, -1)
+				dot.BackgroundColor3 = colorToUse
+				Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+			end
+		end
+
+		local itemData = {
+			Button = btn,
+			Title = title,
+			Desc = desc,
+			IconHolder = iconHolder
+		}
+		table.insert(navItemsTable, itemData)
+
+		if isActive then activeNavItem = itemData end
+
+		btn.MouseEnter:Connect(function()
+			if activeNavItem ~= itemData then TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundTransparency = 0.7}):Play() end
+		end)
+		btn.MouseLeave:Connect(function()
+			if activeNavItem ~= itemData then TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play() end
+		end)
+
+		btn.MouseButton1Click:Connect(function()
+			if isSwitchesLocked or activeNavItem == itemData then return end
+			isSwitchesLocked = true
+
+			local oldPage = nil
+			for pageName, pageContainer in pairs(Pages) do
+				if pageContainer.Visible and pageContainer ~= Pages[name] then
+					oldPage = pageContainer
+					break
+				end
+			end
+
+			local newPage = Pages[name]
+
+			-- Feature Disappear Effect (Fade out contents / header for 0.25s)
+			TweenService:Create(PageTitle, TweenInfo.new(0.25), {TextTransparency = 1}):Play()
+			if oldPage then
+				for _, child in ipairs(oldPage:GetDescendants()) do
+					if child:IsA("GuiObject") then
+						pcall(function()
+							if child:IsA("TextLabel") or child:IsA("TextBox") then
+								TweenService:Create(child, TweenInfo.new(0.25), {TextTransparency = 1, BackgroundTransparency = 1}):Play()
+							elseif child:IsA("Frame") or child:IsA("TextButton") then
+								TweenService:Create(child, TweenInfo.new(0.25), {BackgroundTransparency = 1}):Play()
+							end
+						end)
+					end
+				end
+			end
+
+			task.wait(0.25) -- Total half-second window blackout (0.25s out, 0.25s in)
+
+			if oldPage then oldPage.Visible = false end
+			PageTitle.Text = name
+			newPage.Visible = true
+
+			-- Reset opacities on new page components for fade-in
+			PageTitle.TextTransparency = 0
+			for _, child in ipairs(newPage:GetDescendants()) do
+				if child:IsA("GuiObject") then
+					pcall(function()
+						if child:IsA("TextLabel") or child:IsA("TextBox") then
+							child.TextTransparency = 0
+							if child.Name ~= "CreditsLink" then
+								child.BackgroundTransparency = 1
+							end
+						elseif child:IsA("Frame") then
+							if child.BackgroundColor3 == Color3.fromRGB(12, 20, 32) then
+								child.BackgroundTransparency = 0
+							end
+						end
+					end)
+				end
+			end
+
+			-- Refresh navigation buttons appearance
+			for _, nav in ipairs(navItemsTable) do
+				local isTarget = (nav == itemData)
+				local targetCol = isTarget and Color3.fromRGB(0, 255, 255) or Color3.fromRGB(100, 130, 160)
+				
+				TweenService:Create(nav.Button, TweenInfo.new(0.25), {BackgroundTransparency = isTarget and 0.4 or 1}):Play()
+				nav.Title.TextColor3 = isTarget and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(160, 180, 200)
+				nav.Desc.TextColor3 = isTarget and Color3.fromRGB(150, 200, 240) or Color3.fromRGB(100, 130, 160)
+
+				for _, descendant in ipairs(nav.IconHolder:GetDescendants()) do
+					if descendant:IsA("Frame") then
+						descendant.BackgroundColor3 = targetCol
+					elseif descendant:IsA("UIStroke") then
+						descendant.Color = targetCol
+					end
+				end
+			end
+
+			activeNavItem = itemData
+			task.wait(0.25)
+			isSwitchesLocked = false
+		end)
+	end
+
+	CreateNavItem("Aimbot", "Radius, smooth", 1, true, "aimbot")
+	CreateNavItem("Triggerbot", "Delay, mode", 2, false, "trigger")
+	CreateNavItem("Visuals", "World information, colors", 3, false, "visuals")
+	CreateNavItem("Player list", "Name, information", 4, false, "players")
+	CreateNavItem("Miscellaneous", "Auto bunnyhop", 5, false, "misc")
+	CreateNavItem("Credits", "Authors and info", 6, false, "players")
+
+	-- ==========================================
+	-- WINDOW LOGIC & ANIMATIONS
+	-- ==========================================
+	local isMaximized = false
+	local normalSize = UDim2.new(0, 680, 0, 440)
+	local maxSize = UDim2.new(0.95, 0, 0.95, 0)
+
+	MaxBtn.MouseButton1Click:Connect(function()
+		isMaximized = not isMaximized
+		TweenService:Create(GlowFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {Size = isMaximized and maxSize or normalSize}):Play()
+	end)
+
+	MinBtn.MouseButton1Click:Connect(function()
+		TweenService:Create(GlowFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)}):Play()
+		task.wait(0.2)
+		GlowFrame.Visible = false
+		FloatingL.Visible = true
+		TweenService:Create(FloatingL, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 50, 0, 50)}):Play()
+	end)
+
+	FloatingL.MouseButton1Click:Connect(function()
+		TweenService:Create(FloatingL, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)}):Play()
+		task.wait(0.15)
+		FloatingL.Visible = false
+		GlowFrame.Visible = true
+		TweenService:Create(GlowFrame, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = isMaximized and maxSize or normalSize}):Play()
+	end)
+
+	-- Warning Popup Logic
+	CloseBtn.MouseButton1Click:Connect(function()
+		WarningOverlay.Visible = true
+		TweenService:Create(WarningOverlay, TweenInfo.new(0.25), {BackgroundTransparency = 0.6}):Play()
+		TweenService:Create(WarningBox, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 320, 0, 160)}):Play()
+	end)
+	
+	CancelBtn.MouseButton1Click:Connect(function()
+		TweenService:Create(WarningOverlay, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play()
+		local tw = TweenService:Create(WarningBox, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)})
+		tw:Play()
+		tw.Completed:Connect(function()
+			WarningOverlay.Visible = false
+		end)
+	end)
+
+	-- Confirm Close triggers the slow-to-fast burning paper effect
+	ConfirmCloseBtn.MouseButton1Click:Connect(function()
+		TweenService:Create(WarningOverlay, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play()
+		TweenService:Create(WarningBox, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)}):Play()
+		task.wait(0.15)
+		PlayDissolveEffect(function()
+			ScreenGui:Destroy()
+		end)
+	end)
+
+	-- RENDERSTEPPED ANIMATIONS
+	local originalBrandY = BrandContainer.Position.Y.Offset
+	local originalPageTitleY = PageTitle.Position.Y.Offset
+
+	RunService.RenderStepped:Connect(function()
+		if not ScreenGui.Parent then return end
+		local t = tick()
+		local floatOffset1 = math.sin(t * 1.5) * 4
+		local floatOffset2 = math.cos(t * 1.2) * 3
+		BrandContainer.Position = UDim2.new(0, 0, 0, originalBrandY + floatOffset1)
+		PageTitle.Position = UDim2.new(0, 0, 0, originalPageTitleY + floatOffset2)
+		
+		if OutlineGradient then
+			OutlineGradient.Rotation = (t * 60) % 360
+		end
+	end)
+
+	-- ==========================================
+	-- BOOT SEQUENCE EXECUTION
+	-- ==========================================
+	task.spawn(function()
+		local loadPhases = {
+			{target = 25, text = "Injecting core modules...", time = 0.8},
+			{target = 55, text = "Configuring aimbot environment...", time = 1.2},
+			{target = 85, text = "Loading miscellaneous modules...", time = 1.0},
+			{target = 100, text = "Establishing secure connection...", time = 0.6}
+		}
+
+		local currentPercent = 0
+		for _, phase in ipairs(loadPhases) do
+			LoaderStatus.Text = phase.text
+			TweenService:Create(BarFill, TweenInfo.new(phase.time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.new(phase.target / 100, 0, 1, 0)
+			}):Play()
+			
+			local steps = 20
+			local waitTime = phase.time / steps
+			local stepAmount = (phase.target - currentPercent) / steps
+			
+			for i = 1, steps do
+				currentPercent = currentPercent + stepAmount
+				LoaderPercent.Text = math.floor(currentPercent) .. "%"
+				task.wait(waitTime)
+			end
+			currentPercent = phase.target
+			LoaderPercent.Text = phase.target .. "%"
+		end
+		
+		LoaderStatus.Text = "Welcome to Lun4r."
+		task.wait(0.5)
+		
+		TweenService:Create(LoaderFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+			Size = UDim2.new(0, 0, 0, 0)
+		}):Play()
+		task.wait(0.4)
+		LoaderFrame:Destroy()
+		
+		GlowFrame.Visible = true
+		TweenService:Create(GlowFrame, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Size = normalSize
+		}):Play()
+	end)
+
+	-- Background Breathing Effect Loop
+	task.spawn(function()
+		while true do
+			TweenService:Create(FloatGlow, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Thickness = 5, Transparency = 0.5}):Play()
+			task.wait(1.8)
+			TweenService:Create(FloatGlow, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Thickness = 2, Transparency = 0.2}):Play()
+			task.wait(1.8)
+		end
+	end)
+end)
+
+if not Success then
+	warn("Lun4r GUI Error: " + tostring(Err))
+end
